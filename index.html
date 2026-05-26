@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>네이버 PC 개선안</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Malgun Gothic', '맑은 고딕', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f5f6f8;
+    color: #333;
+    min-height: 100vh;
+    user-select: none;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: #fff;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 0 24px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .header-right { display: flex; align-items: center; gap: 6px; position: relative; }
+  .header-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #666; font-size: 18px;
+    background: none; border: none; transition: background 0.2s;
+    position: relative;
+  }
+  .header-icon:hover { background: #f0f0f0; }
+  .header-icon .badge {
+    position: absolute; top: 2px; right: 2px;
+    width: 8px; height: 8px; background: #ff3b30;
+    border-radius: 50%; border: 1.5px solid #fff;
+  }
+  .header-user-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #03C75A; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; cursor: pointer; margin-left: 4px;
+  }
+
+  /* Cart dropdown */
+  .cart-dropdown {
+    display: none; position: absolute; top: 46px; right: 0;
+    width: 320px; background: #fff; border: 1px solid #e5e5e5;
+    border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    z-index: 200; padding: 16px;
+  }
+  .cart-dropdown.open { display: block; }
+  .cart-dropdown-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid #f0f0f0;
+  }
+  .cart-item:last-child { border-bottom: none; }
+  .cart-item-img {
+    width: 48px; height: 48px; border-radius: 8px;
+    background: #f0f0f0; display: flex; align-items: center;
+    justify-content: center; font-size: 22px; flex-shrink: 0;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 13px; font-weight: 600; color: #333; }
+  .cart-item-price { font-size: 12px; color: #03C75A; font-weight: 700; margin-top: 2px; }
+  .cart-item-remove { background: none; border: none; font-size: 14px; color: #ccc; cursor: pointer; }
+  .cart-item-remove:hover { color: #ff3b30; }
+
+  /* ── Search ── */
+  .search-section {
+    display: flex; justify-content: center;
+    padding: 28px 20px 20px; background: #fff;
+  }
+  .search-outer {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; max-width: 860px;
+  }
+  .search-wrapper {
+    display: flex; align-items: center; flex: 1;
+    border: 2px solid #03C75A; border-radius: 46px;
+    background: #fff; transition: box-shadow 0.2s;
+    padding: 4px 16px 4px 6px; height: 52px;
+  }
+  .search-wrapper:focus-within { box-shadow: 0 2px 12px rgba(3,199,90,0.2); }
+  .search-n-logo {
+    font-size: 28px; font-weight: 900; color: #03C75A;
+    margin: 0 8px 0 10px; flex-shrink: 0; line-height: 1;
+    font-family: Arial, sans-serif;
+  }
+  .search-input {
+    flex: 1; border: none; outline: none;
+    padding: 8px 8px; font-size: 15px; color: #333;
+    background: transparent;
+  }
+  .search-input::placeholder { color: #aaa; }
+  .search-kbd {
+    display: flex; align-items: center; gap: 4px;
+    color: #bbb; font-size: 13px; flex-shrink: 0;
+    margin-right: 4px; cursor: pointer;
+  }
+  .search-kbd-icon {
+    font-size: 18px; color: #aaa;
+  }
+  .search-kbd-arrow { font-size: 10px; color: #bbb; }
+  .search-btn {
+    width: 44px; height: 44px; background: none;
+    border: none; border-radius: 50%;
+    cursor: pointer; display: flex; align-items: center;
+    justify-content: center; transition: background 0.2s; flex-shrink: 0;
+  }
+  .search-btn:hover { background: #f0f0f0; }
+  .search-btn svg { fill: #03C75A; width: 28px; height: 28px; }
+
+  /* ── Category Row (중앙 배치) ── */
+  .category-section {
+    background: #fff;
+    padding: 10px 20px 18px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  .category-label {
+    font-size: 12px; color: #03C75A; margin-bottom: 10px;
+    font-weight: 600; display: flex; align-items: center;
+    justify-content: center; gap: 6px;
+  }
+  .category-label::before {
+    content: ''; display: inline-block;
+    width: 8px; height: 8px; background: #03C75A; border-radius: 50%;
+  }
+  .category-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 18px; flex-wrap: wrap;
+  }
+  .category-item {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px; cursor: pointer; transition: transform 0.2s;
+  }
+  .category-item:hover { transform: translateY(-2px); }
+  .category-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: #f0f0f0; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; color: #666;
+    border: 1px solid #e5e5e5; transition: all 0.2s;
+  }
+  .category-item:hover .category-icon { border-color: #03C75A; background: #e8faf0; }
+  .category-name { font-size: 11px; color: #666; }
+  .category-add {
+    width: 48px; height: 48px; border-radius: 50%;
+    border: 2px dashed #ccc; background: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: #ccc; cursor: pointer; transition: all 0.2s;
+  }
+  .category-add:hover { border-color: #03C75A; color: #03C75A; }
+  .category-edit-note {
+    font-size: 11px; color: #999; font-style: italic; margin-left: 8px;
+  }
+
+  /* ── Main Container ── */
+  .main-container {
+    max-width: 1400px; margin: 0 auto;
+    padding: 16px 24px; display: flex; gap: 20px;
+  }
+
+  /* ── Left: Modular Cards ── */
+  .left-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+  /* Module Card (공통) */
+  .module-card {
+    background: #fff; border: 1px solid #e5e5e5;
+    border-radius: 14px; padding: 20px;
+    position: relative; transition: box-shadow 0.2s, opacity 0.3s, transform 0.3s;
+  }
+  .module-card.dragging-card {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    opacity: 0.85; z-index: 50;
+  }
+  .module-card.drag-target { border-color: #03C75A; border-style: dashed; }
+  .module-card-header {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  .module-card-icon { font-size: 20px; }
+  .module-card-title { font-size: 16px; font-weight: 700; color: #333; flex: 1; }
+  .module-card-actions { display: flex; gap: 6px; }
+  .module-action-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; border: 1px solid #e0e0e0;
+    background: #fafafa; color: #888; transition: all 0.2s;
+  }
+  .module-action-btn:hover { background: #f0f0f0; }
+  .module-action-btn.drag-handle { cursor: grab; }
+  .module-action-btn.drag-handle:active { cursor: grabbing; }
+  .module-action-btn.close-btn:hover { background: #fee; border-color: #fcc; color: #e53935; }
+
+  /* Sub category pills */
+  .sub-categories { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .sub-cat {
+    padding: 6px 14px; border-radius: 20px; font-size: 13px;
+    cursor: pointer; border: 1px solid #ddd; background: #fff;
+    color: #666; font-weight: 500; transition: all 0.2s;
+  }
+  .sub-cat:hover { border-color: #03C75A; color: #03C75A; }
+  .sub-cat.active { background: #03C75A; color: #fff; border-color: #03C75A; }
+
+  /* News items */
+  .news-list { list-style: none; }
+  .news-item {
+    padding: 12px 8px; border-bottom: 1px solid #f0f0f0;
+    cursor: pointer; transition: background 0.15s; border-radius: 6px;
+  }
+  .news-item:hover { background: #f8f9fa; }
+  .news-item:last-child { border-bottom: none; }
+  .news-title { font-size: 15px; color: #333; font-weight: 600; margin-bottom: 3px; line-height: 1.4; }
+  .news-desc { font-size: 13px; color: #888; line-height: 1.4; }
+  .news-meta { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+  /* ── Ad Card ── */
+  .ad-card {
+    background: #fff8e1;
+    border: 2px solid #ffcc02;
+  }
+  .ad-badge {
+    display: inline-block; padding: 3px 10px;
+    background: #ff9800; color: #fff; font-size: 11px;
+    font-weight: 700; border-radius: 6px; margin-right: 10px;
+  }
+  .ad-banner {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    border-radius: 10px; padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .ad-banner:hover { background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%); }
+  .ad-banner-text {
+    font-size: 14px; color: #795548; font-weight: 500; flex: 1;
+    line-height: 1.5;
+  }
+  .ad-banner-text strong { color: #e65100; }
+
+  /* ── Content Feed Card ── */
+  .feed-card { border: 2px solid #ffcc02; }
+  .feed-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 12px;
+  }
+  .feed-item {
+    cursor: pointer; transition: transform 0.2s;
+    text-align: center;
+  }
+  .feed-item:hover { transform: translateY(-3px); }
+  .feed-item-img {
+    width: 100%; aspect-ratio: 1; border-radius: 10px;
+    background: #f0f0f0; border: 1px solid #e5e5e5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: #ccc; margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .feed-item:hover .feed-item-img { border-color: #03C75A; }
+  .feed-item-name { font-size: 12px; color: #555; font-weight: 500; }
+  .feed-note {
+    text-align: center; font-size: 12px; color: #999;
+    font-style: italic; margin-top: 4px;
+  }
+
+  /* ── Card Add Button ── */
+  .card-add-area {
+    border: 2px dashed #ccc; border-radius: 14px;
+    background: none; padding: 22px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 6px; cursor: pointer; transition: all 0.2s;
+    width: 100%;
+  }
+  .card-add-area:hover { border-color: #03C75A; background: #f8fdf9; }
+  .card-add-title { font-size: 14px; color: #888; font-weight: 600; }
+  .card-add-area:hover .card-add-title { color: #03C75A; }
+  .card-add-sub { font-size: 11px; color: #bbb; }
+
+  /* Card restore selector */
+  .card-restore-panel {
+    display: none; background: #fff; border: 1px solid #e5e5e5;
+    border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    padding: 14px; margin-top: -8px;
+  }
+  .card-restore-panel.open { display: block; }
+  .card-restore-title { font-size: 13px; font-weight: 700; color: #333; margin-bottom: 10px; }
+  .card-restore-option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 8px; border-radius: 8px; cursor: pointer;
+    transition: background 0.15s; border: none; background: none; width: 100%;
+    text-align: left; font-size: 13px; color: #555; font-weight: 500;
+  }
+  .card-restore-option:hover { background: #f0f9f4; }
+  .card-restore-option .restore-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; background: #f0f0f0;
+  }
+  .card-restore-empty {
+    text-align: center; padding: 12px; color: #bbb; font-size: 12px;
+  }
+
+  /* ── Legend ── */
+  .card-legend {
+    display: flex; gap: 20px; padding: 8px 0;
+    font-size: 12px; color: #999;
+  }
+  .card-legend span { display: flex; align-items: center; gap: 4px; }
+  .legend-icon {
+    width: 18px; height: 18px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; border: 1px solid #ddd; background: #fafafa;
+  }
+  .legend-icon.red { color: #e53935; }
+
+  /* ── Right Sidebar ── */
+  .right-sidebar {
+    width: 300px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .sidebar-card {
+    background: #fff; border: 1px solid #e5e5e5;
+    border-radius: 12px; padding: 16px; position: relative;
+    transition: box-shadow 0.2s, transform 0.15s;
+  }
+  .sidebar-card.widget-dragging { box-shadow: 0 8px 24px rgba(0,0,0,0.15); opacity: 0.9; z-index: 50; }
+  .sidebar-card.drag-over { border-color: #03C75A; border-style: dashed; }
+  .sidebar-title { font-size: 12px; color: #999; margin-bottom: 12px; font-weight: 600; }
+  /* 수정 모드 토글 버튼 */
+  .edit-toggle-btn {
+    width: 100%; padding: 8px; border-radius: 10px;
+    border: 1px solid #e5e5e5; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; cursor: pointer; font-size: 13px; color: #888;
+    font-weight: 600; transition: all 0.2s;
+  }
+  .edit-toggle-btn:hover { border-color: #03C75A; color: #03C75A; }
+  .edit-toggle-btn.editing { background: #03C75A; color: #fff; border-color: #03C75A; }
+  .edit-toggle-btn .pencil-icon { font-size: 16px; }
+
+  /* 기본: 드래그 핸들 + X 버튼 숨김 */
+  .widget-drag-handle,
+  .widget-close-btn,
+  .module-card-actions { display: none; }
+
+  /* 수정 모드: 드래그 핸들 + X 버튼 표시 */
+  body.edit-mode .widget-drag-handle,
+  body.edit-mode .widget-close-btn,
+  body.edit-mode .module-card-actions { display: flex; }
+
+  /* 프로필 카드는 수정 모드에서도 드래그/삭제 불가 */
+  body.edit-mode [data-widget="profile"] .widget-drag-handle,
+  body.edit-mode [data-widget="profile"] .widget-close-btn { display: none; }
+
+  .widget-drag-handle {
+    position: absolute; top: 8px; right: 42px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #f5f5f5; border: 1px solid #e5e5e5;
+    align-items: center; justify-content: center;
+    cursor: grab; color: #bbb; font-size: 14px; transition: all 0.2s;
+  }
+  .widget-drag-handle:hover { background: #e8faf0; border-color: #03C75A; color: #03C75A; }
+  .widget-drag-handle:active { cursor: grabbing; }
+  .widget-close-btn {
+    position: absolute; top: 8px; right: 8px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #fafafa; border: 1px solid #e0e0e0;
+    align-items: center; justify-content: center;
+    cursor: pointer; color: #ccc; font-size: 16px; transition: all 0.2s;
+  }
+  .widget-close-btn:hover { background: #fee; border-color: #fcc; color: #e53935; }
+
+  /* 수정 모드 시 카드 시각 피드백 */
+  body.edit-mode .sidebar-card { border-style: dashed; }
+  body.edit-mode [data-widget="profile"] { border-style: solid; }
+  body.edit-mode .module-card { border-style: dashed; }
+  body.edit-mode .module-card.ad-card { border-style: solid; }
+
+  /* Profile */
+  .profile-card { display: flex; align-items: center; gap: 12px; }
+  .profile-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #03C75A; display: flex; align-items: center;
+    justify-content: center; font-size: 18px; color: #fff; font-weight: 700;
+  }
+  .profile-info .profile-name { font-size: 15px; font-weight: 700; color: #333; }
+  .profile-links { display: flex; gap: 6px; margin-top: 6px; }
+  .profile-link {
+    font-size: 12px; color: #03C75A; cursor: pointer;
+    padding: 3px 10px; border-radius: 12px; background: #e8faf0;
+    transition: background 0.2s; border: none; font-weight: 500;
+  }
+  .profile-link:hover { background: #c8f0d8; }
+  .logout-btn {
+    font-size: 12px; color: #999; background: #fff;
+    border: 1px solid #ddd; border-radius: 14px;
+    padding: 4px 12px; cursor: pointer; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .logout-btn:hover { border-color: #999; color: #666; }
+
+  /* Weather */
+  .weather-card { background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-color: #bbdefb; }
+  .weather-content { display: flex; align-items: center; gap: 14px; }
+  .weather-icon { font-size: 36px; }
+  .weather-info .weather-temp { font-size: 28px; font-weight: 700; color: #333; }
+  .weather-info .weather-temp sup { font-size: 14px; font-weight: 400; }
+  .weather-info .weather-desc { font-size: 13px; color: #666; margin-top: 2px; }
+
+  /* Trending */
+  .trending-title { font-size: 13px; color: #666; font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
+  .recommend-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
+  }
+  .recommend-card:hover { background: #f8f9fa; }
+  .recommend-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .recommend-icon.shopping { background: #fff3e0; }
+  .recommend-icon.music { background: #e8eaf6; }
+  .recommend-info { flex: 1; min-width: 0; }
+  .recommend-name { font-size: 14px; font-weight: 600; color: #333; }
+  .recommend-detail { font-size: 12px; color: #999; margin-top: 2px; }
+  .recommend-close { background: none; border: none; font-size: 14px; color: #ccc; cursor: pointer; flex-shrink: 0; }
+  .recommend-close:hover { color: #999; }
+
+  /* Calendar */
+  .calendar-widget .cal-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .calendar-widget .cal-header span { font-size: 14px; font-weight: 700; color: #333; }
+  .cal-nav { background: none; border: none; font-size: 14px; color: #888; cursor: pointer; padding: 4px 8px; }
+  .cal-nav:hover { color: #03C75A; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal-grid .day-label { font-size: 11px; color: #999; font-weight: 600; padding: 4px 0; }
+  .cal-grid .day-label:first-child { color: #ff3b30; }
+  .cal-grid .day-label:last-child { color: #007aff; }
+  .cal-grid .day-cell {
+    font-size: 12px; padding: 6px 0; border-radius: 50%;
+    cursor: pointer; color: #555; transition: all 0.15s;
+  }
+  .cal-grid .day-cell:hover { background: #e8faf0; }
+  .cal-grid .day-cell.today { background: #03C75A; color: #fff; font-weight: 700; }
+  .cal-grid .day-cell.empty { cursor: default; }
+  .cal-grid .day-cell.sunday { color: #ff3b30; }
+  .cal-grid .day-cell.saturday { color: #007aff; }
+
+  /* Stock */
+  .stock-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+  .stock-tab {
+    padding: 4px 12px; border-radius: 12px; font-size: 12px;
+    cursor: pointer; border: 1px solid #ddd; background: #fff;
+    color: #666; transition: all 0.2s;
+  }
+  .stock-tab:hover { border-color: #03C75A; }
+  .stock-tab.active { background: #03C75A; color: #fff; border-color: #03C75A; }
+  .stock-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid #f5f5f5;
+  }
+  .stock-item:last-child { border-bottom: none; }
+  .stock-name { font-size: 13px; color: #333; font-weight: 500; }
+  .stock-value { font-size: 13px; font-weight: 700; }
+  .stock-change { font-size: 11px; margin-left: 6px; }
+  .stock-up { color: #ff3b30; }
+  .stock-down { color: #007aff; }
+
+  /* Widget Add */
+  .widget-add-btn {
+    border: 2px dashed #ccc; border-radius: 12px; background: none;
+    padding: 18px; display: flex; align-items: center;
+    justify-content: center; gap: 8px; cursor: pointer;
+    font-size: 14px; color: #aaa; transition: all 0.2s;
+    width: 100%; font-weight: 500;
+  }
+  .widget-add-btn:hover { border-color: #03C75A; color: #03C75A; background: #f8fdf9; }
+  .widget-add-btn .plus-icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #f0f0f0; display: flex; align-items: center;
+    justify-content: center; font-size: 18px; transition: all 0.2s;
+  }
+  .widget-add-btn:hover .plus-icon { background: #e8faf0; color: #03C75A; }
+  .widget-selector {
+    display: none; background: #fff; border: 1px solid #e5e5e5;
+    border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    padding: 12px; margin-top: -8px;
+  }
+  .widget-selector.open { display: block; }
+  .widget-selector-title { font-size: 13px; font-weight: 700; color: #333; margin-bottom: 10px; }
+  .widget-option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 8px; border-radius: 8px; cursor: pointer;
+    transition: background 0.15s; border: none; background: none;
+    width: 100%; text-align: left;
+  }
+  .widget-option:hover { background: #f0f9f4; }
+  .widget-option-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .widget-option-icon.cal-opt { background: #e3f2fd; }
+  .widget-option-icon.stock-opt { background: #fce4ec; }
+  .widget-option-icon.weather-opt { background: #e8f5e9; }
+  .widget-option-icon.todo-opt { background: #fff3e0; }
+  .widget-option-name { font-size: 13px; font-weight: 600; color: #333; }
+  .widget-option-desc { font-size: 11px; color: #999; }
+
+  /* ── Footer ── */
+  .footer {
+    max-width: 1400px; margin: 20px auto 0;
+    padding: 16px 20px 30px; text-align: center;
+    font-size: 12px; color: #aaa; border-top: 1px solid #e5e5e5;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  }
+  .footer-link { color: #999; cursor: pointer; transition: color 0.15s; }
+  .footer-link:hover { color: #03C75A; }
+  .footer-sep { color: #ddd; }
+</style>
+</head>
+<body>
+
+<!-- ═══ Header ═══ -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-user-avatar" title="내 프로필">홍</div>
+  </div>
+  <div class="header-right">
+    <button class="header-icon" title="알림" id="noti-btn">&#128276;<span class="badge"></span></button>
+    <button class="header-icon" title="장바구니" id="cart-btn">&#128722;<span class="badge"></span></button>
+    <div class="cart-dropdown" id="cart-dropdown">
+      <div class="cart-dropdown-title"><span>장바구니</span><span style="font-size:12px;color:#999;">3개 상품</span></div>
+      <div class="cart-item"><div class="cart-item-img">&#128085;</div><div class="cart-item-info"><div class="cart-item-name">봄 신상 자켓</div><div class="cart-item-price">59,000원</div></div><button class="cart-item-remove">&times;</button></div>
+      <div class="cart-item"><div class="cart-item-img">&#128187;</div><div class="cart-item-info"><div class="cart-item-name">무선 키보드</div><div class="cart-item-price">35,900원</div></div><button class="cart-item-remove">&times;</button></div>
+      <div class="cart-item"><div class="cart-item-img">&#128218;</div><div class="cart-item-info"><div class="cart-item-name">리액트 프로그래밍</div><div class="cart-item-price">28,000원</div></div><button class="cart-item-remove">&times;</button></div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ Search ═══ -->
+<section class="search-section">
+  <div class="search-outer">
+    <div class="search-wrapper">
+      <span class="search-n-logo">N</span>
+      <input type="text" class="search-input" placeholder="검색어를 입력하거나 통합검색">
+      <span class="search-kbd"><span class="search-kbd-icon">&#9000;</span><span class="search-kbd-arrow">&#9660;</span></span>
+    </div>
+    <button class="search-btn" title="검색">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ═══ Category Row (중앙 배치) ═══ -->
+<section class="category-section">
+  <div class="category-label">전체카테고리 모음</div>
+  <div class="category-row">
+    <div class="category-item"><div class="category-icon">&#9993;</div><span class="category-name">메일</span></div>
+    <div class="category-item"><div class="category-icon">&#9749;</div><span class="category-name">카페</span></div>
+    <div class="category-item"><div class="category-icon">&#9997;</div><span class="category-name">블로그</span></div>
+    <div class="category-item"><div class="category-icon">&#128722;</div><span class="category-name">쇼핑</span></div>
+    <div class="category-item"><div class="category-icon">&#128240;</div><span class="category-name">뉴스</span></div>
+    <div class="category-item"><div class="category-icon">&#128205;</div><span class="category-name">지도</span></div>
+    <div class="category-item"><div class="category-icon">&#127760;</div><span class="category-name">번역</span></div>
+    <button class="category-add" title="카테고리 추가">+</button>
+    <span class="category-edit-note">사용자가 편집 가능</span>
+  </div>
+</section>
+
+<!-- ═══ Main Area ═══ -->
+<div class="main-container">
+
+  <!-- ══ Left: 모듈형 카드 영역 ══ -->
+  <div class="left-content" id="card-container">
+
+    <!-- 뉴스 카드 -->
+    <div class="module-card" data-card="news">
+      <div class="module-card-header">
+        <span class="module-card-icon">&#128240;</span>
+        <span class="module-card-title">뉴스</span>
+        <div class="module-card-actions">
+          <button class="module-action-btn drag-handle" title="드래그로 순서 변경">&#9776;</button>
+          <button class="module-action-btn close-btn" title="이 카드 숨기기">&times;</button>
+        </div>
+      </div>
+      <div class="sub-categories">
+        <button class="sub-cat active">전체</button>
+        <button class="sub-cat">연예</button>
+        <button class="sub-cat">IT</button>
+        <button class="sub-cat">정치</button>
+        <button class="sub-cat">사회</button>
+      </div>
+      <ul class="news-list">
+        <li class="news-item"><div class="news-title">지금 많은 사람들이 관심 갖는 것 1</div><div class="news-desc">오늘의 주요 뉴스를 확인해보세요. 실시간으로 업데이트되는 최신 소식입니다.</div><div class="news-meta">네이버뉴스 · 5분 전</div></li>
+        <li class="news-item"><div class="news-title">지금 많은 사람들이 관심 갖는 것 2</div><div class="news-desc">사회 각 분야의 다양한 이슈를 한눈에 확인하세요.</div><div class="news-meta">연합뉴스 · 12분 전</div></li>
+        <li class="news-item"><div class="news-title">지금 많은 사람들이 관심 갖는 것 3</div><div class="news-desc">트렌드와 이슈를 빠르게 파악할 수 있는 뉴스 모음입니다.</div><div class="news-meta">조선일보 · 25분 전</div></li>
+      </ul>
+    </div>
+
+    <!-- 광고 카드 -->
+    <div class="module-card ad-card" data-card="ad">
+      <div class="ad-banner">
+        <span class="ad-badge">AD</span>
+        <div class="ad-banner-text"><strong>광고 배너</strong> — 배너형으로, 콘텐츠와 명확히 구분</div>
+      </div>
+    </div>
+
+    <!-- 콘텐츠 피드 카드 (쇼핑+추천 통합) -->
+    <div class="module-card feed-card" data-card="feed">
+      <div class="module-card-header">
+        <span class="module-card-icon">&#128717;</span>
+        <span class="module-card-title">콘텐츠 피드 (쇼핑+추천 통합)</span>
+        <div class="module-card-actions">
+          <button class="module-action-btn drag-handle" title="드래그로 순서 변경">&#9776;</button>
+          <button class="module-action-btn close-btn" title="이 카드 숨기기">&times;</button>
+        </div>
+      </div>
+      <div class="feed-grid">
+        <div class="feed-item"><div class="feed-item-img">&#128090;</div><div class="feed-item-name">이름 1</div></div>
+        <div class="feed-item"><div class="feed-item-img">&#128187;</div><div class="feed-item-name">이름 2</div></div>
+        <div class="feed-item"><div class="feed-item-img">&#127828;</div><div class="feed-item-name">이름 3</div></div>
+        <div class="feed-item"><div class="feed-item-img">&#128218;</div><div class="feed-item-name">이름 4</div></div>
+      </div>
+      <div class="feed-note">기존 쇼핑/추천 패널이지만 탭을 가져서 통합</div>
+    </div>
+
+    <!-- + 카드 추가 · 숨긴 영역 관리 -->
+    <button class="card-add-area" id="card-add-btn">
+      <span class="card-add-title">+ 카드 추가 · 숨긴 영역 관리</span>
+      <span class="card-add-sub">숨긴 카드 복원 가능</span>
+    </button>
+
+    <!-- 카드 복원 패널 -->
+    <div class="card-restore-panel" id="card-restore-panel">
+      <div class="card-restore-title">숨긴 카드 복원</div>
+      <div id="card-restore-list">
+        <div class="card-restore-empty">숨긴 카드가 없습니다</div>
+      </div>
+    </div>
+
+    <!-- 범례 -->
+    <div class="card-legend">
+      <span><span class="legend-icon red">&times;</span> = 이 카드 접거나 숨기기</span>
+      <span><span class="legend-icon">&#9776;</span> = 드래그로 순서 변경</span>
+    </div>
+  </div>
+
+  <!-- ══ Right: 위젯 사이드바 ══ -->
+  <aside class="right-sidebar" id="widget-container">
+
+    <!-- 수정 모드 토글 -->
+    <button class="edit-toggle-btn" id="edit-toggle-btn">
+      <span class="pencil-icon">&#9998;</span> 화면 편집
+    </button>
+
+    <!-- 프로필 (드래그/삭제 불가, 고정) -->
+    <div class="sidebar-card" data-widget="profile">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div class="sidebar-title" style="margin-bottom:0;">내 프로필</div>
+        <button class="logout-btn">로그아웃 &#8618;</button>
+      </div>
+      <div class="profile-card">
+        <div class="profile-avatar">홍</div>
+        <div class="profile-info">
+          <div class="profile-name">홍길동님</div>
+          <div class="profile-links">
+            <button class="profile-link">메일</button>
+            <button class="profile-link">카페</button>
+            <button class="profile-link">블로그</button>
+            <button class="profile-link">페이</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 광고 배너 (사이드바) -->
+    <div class="sidebar-card ad-card" data-widget="ad-sidebar" style="padding:12px;">
+      <div class="ad-banner" style="padding:12px 14px;">
+        <span class="ad-badge">AD</span>
+        <div class="ad-banner-text" style="font-size:13px;">광고 영역</div>
+      </div>
+    </div>
+
+    <div class="sidebar-card weather-card" data-widget="weather">
+      <div class="widget-drag-handle" title="드래그하여 이동">&#9783;</div>
+      <button class="widget-close-btn" title="위젯 숨기기">&times;</button>
+      <div class="weather-content">
+        <div class="weather-icon">&#9728;&#65039;</div>
+        <div class="weather-info"><div class="weather-temp">21<sup>°C</sup></div><div class="weather-desc">맑음 · 서울</div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-card" data-widget="trending">
+      <div class="widget-drag-handle" title="드래그하여 이동">&#9783;</div>
+      <button class="widget-close-btn" title="위젯 숨기기">&times;</button>
+      <div class="trending-title">1일간의 검색 추이 기반 자동 추천</div>
+      <div class="recommend-card">
+        <div class="recommend-icon shopping">&#128722;</div>
+        <div class="recommend-info"><div class="recommend-name">쇼핑관련정보</div><div class="recommend-detail">&#9733; 평점 5 · 점수 있음</div></div>
+        <button class="recommend-close">&times;</button>
+      </div>
+      <div class="recommend-card">
+        <div class="recommend-icon music">&#127925;</div>
+        <div class="recommend-info"><div class="recommend-name">뮤직</div><div class="recommend-detail">재생 5,200 · 좋아요 700</div></div>
+        <button class="recommend-close">&times;</button>
+      </div>
+    </div>
+
+    <div class="sidebar-card calendar-widget" data-widget="calendar">
+      <div class="widget-drag-handle" title="드래그하여 이동">&#9783;</div>
+      <button class="widget-close-btn" title="위젯 숨기기">&times;</button>
+      <div class="cal-header">
+        <button class="cal-nav" id="cal-prev">&#9664;</button>
+        <span id="cal-month-label">2026년 5월</span>
+        <button class="cal-nav" id="cal-next">&#9654;</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div class="sidebar-card stock-widget" data-widget="stock">
+      <div class="widget-drag-handle" title="드래그하여 이동">&#9783;</div>
+      <button class="widget-close-btn" title="위젯 숨기기">&times;</button>
+      <div class="sidebar-title">증시</div>
+      <div class="stock-tabs">
+        <button class="stock-tab active" data-stock="kospi">코스피</button>
+        <button class="stock-tab" data-stock="kosdaq">코스닥</button>
+        <button class="stock-tab" data-stock="global">해외</button>
+      </div>
+      <div id="stock-list">
+        <div class="stock-item"><span class="stock-name">코스피</span><span class="stock-value">2,687.45 <span class="stock-change stock-up">&#9650; 12.30</span></span></div>
+        <div class="stock-item"><span class="stock-name">코스닥</span><span class="stock-value">891.23 <span class="stock-change stock-down">&#9660; 3.15</span></span></div>
+        <div class="stock-item"><span class="stock-name">원/달러</span><span class="stock-value">1,328.50 <span class="stock-change stock-up">&#9650; 5.20</span></span></div>
+      </div>
+    </div>
+
+    <button class="widget-add-btn" id="widget-add-btn"><span class="plus-icon">+</span> 위젯 추가</button>
+    <div class="widget-selector" id="widget-selector">
+      <div class="widget-selector-title">위젯 선택</div>
+      <button class="widget-option" data-add-widget="todo"><div class="widget-option-icon todo-opt">&#9745;</div><div><div class="widget-option-name">할 일 목록</div><div class="widget-option-desc">오늘의 할 일을 관리</div></div></button>
+      <button class="widget-option" data-add-widget="memo"><div class="widget-option-icon stock-opt">&#128221;</div><div><div class="widget-option-name">메모</div><div class="widget-option-desc">간단한 메모 작성</div></div></button>
+      <button class="widget-option" data-add-widget="exchange"><div class="widget-option-icon weather-opt">&#128181;</div><div><div class="widget-option-name">환율</div><div class="widget-option-desc">실시간 환율 정보</div></div></button>
+    </div>
+  </aside>
+</div>
+
+<!-- ═══ Footer ═══ -->
+<footer class="footer">
+  <span class="footer-link">X 뉴스이</span><span class="footer-sep">|</span>
+  <span class="footer-link">금 프로야구</span><span class="footer-sep">|</span>
+  <span class="footer-link">수 뉴스</span><span class="footer-sep">|</span>
+  <span class="footer-link">내 메일</span><span class="footer-sep">|</span>
+  <span class="footer-link">네 검색어</span><span class="footer-sep">|</span>
+  <span class="footer-link">네이버 정보</span><span class="footer-sep">|</span>
+  <span class="footer-link">노 스크롤</span>
+</footer>
+
+<script>
+// ══════════════════════════════════════
+// 0. 수정 모드 토글 (연필 버튼)
+// ══════════════════════════════════════
+let isEditMode = false;
+const editToggleBtn = document.getElementById('edit-toggle-btn');
+editToggleBtn.addEventListener('click', () => {
+  isEditMode = !isEditMode;
+  document.body.classList.toggle('edit-mode', isEditMode);
+  editToggleBtn.classList.toggle('editing', isEditMode);
+  editToggleBtn.innerHTML = isEditMode
+    ? '<span class="pencil-icon">&#9998;</span> 수정 완료'
+    : '<span class="pencil-icon">&#9998;</span> 화면 편집';
+});
+
+// ══════════════════════════════════════
+// 1. 좌측 모듈형 카드 - 드래그 순서 변경
+// ══════════════════════════════════════
+const cardContainer = document.getElementById('card-container');
+let draggedCard = null;
+
+cardContainer.addEventListener('mousedown', (e) => {
+  if (!isEditMode) return;
+  const handle = e.target.closest('.drag-handle');
+  if (!handle) return;
+  const card = handle.closest('.module-card');
+  if (!card) return;
+  e.preventDefault();
+
+  draggedCard = card;
+  card.classList.add('dragging-card');
+  const startY = e.clientY;
+  const cards = [...cardContainer.querySelectorAll('.module-card')];
+
+  function onMove(ev) {
+    const dy = ev.clientY - startY;
+    card.style.transform = 'translateY(' + dy + 'px)';
+    cards.forEach(c => {
+      if (c === card) return;
+      const rect = c.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      c.classList.toggle('drag-target', ev.clientY < mid && ev.clientY > rect.top);
+    });
+  }
+  function onUp() {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    card.classList.remove('dragging-card');
+    card.style.transform = '';
+    const target = cards.find(c => c.classList.contains('drag-target'));
+    if (target) cardContainer.insertBefore(card, target);
+    cards.forEach(c => c.classList.remove('drag-target'));
+    draggedCard = null;
+  }
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+});
+
+// ══════════════════════════════════════
+// 2. 카드 숨기기 & 복원
+// ══════════════════════════════════════
+const hiddenCards = [];
+const restorePanel = document.getElementById('card-restore-panel');
+const restoreList = document.getElementById('card-restore-list');
+
+cardContainer.addEventListener('click', (e) => {
+  if (!isEditMode) return;
+  const closeBtn = e.target.closest('.close-btn');
+  if (!closeBtn) return;
+  const card = closeBtn.closest('.module-card');
+  if (!card) return;
+
+  const cardId = card.dataset.card;
+  const title = card.querySelector('.module-card-title')?.textContent || cardId;
+  const icon = card.querySelector('.module-card-icon')?.textContent || '';
+
+  card.style.transition = 'opacity 0.3s, transform 0.3s, max-height 0.4s';
+  card.style.opacity = '0';
+  card.style.transform = 'translateX(-30px)';
+  card.style.maxHeight = card.offsetHeight + 'px';
+  setTimeout(() => {
+    card.style.maxHeight = '0';
+    card.style.padding = '0 20px';
+    card.style.marginBottom = '0';
+    card.style.overflow = 'hidden';
+  }, 100);
+  setTimeout(() => {
+    card.remove();
+    hiddenCards.push({ id: cardId, title, icon, element: card });
+    updateRestoreList();
+  }, 500);
+});
+
+function updateRestoreList() {
+  if (hiddenCards.length === 0) {
+    restoreList.innerHTML = '<div class="card-restore-empty">숨긴 카드가 없습니다</div>';
+  } else {
+    restoreList.innerHTML = hiddenCards.map((c, i) =>
+      '<button class="card-restore-option" data-restore-idx="' + i + '">' +
+      '<span class="restore-icon">' + c.icon + '</span>' + c.title +
+      '</button>'
+    ).join('');
+  }
+}
+
+restoreList.addEventListener('click', (e) => {
+  const opt = e.target.closest('.card-restore-option');
+  if (!opt) return;
+  const idx = parseInt(opt.dataset.restoreIdx);
+  const cardData = hiddenCards[idx];
+  if (!cardData) return;
+
+  const el = cardData.element;
+  el.style.transition = '';
+  el.style.opacity = ''; el.style.transform = '';
+  el.style.maxHeight = ''; el.style.padding = '';
+  el.style.marginBottom = ''; el.style.overflow = '';
+
+  const addBtn = document.getElementById('card-add-btn');
+  cardContainer.insertBefore(el, addBtn);
+
+  hiddenCards.splice(idx, 1);
+  updateRestoreList();
+  restorePanel.classList.remove('open');
+});
+
+document.getElementById('card-add-btn').addEventListener('click', () => {
+  restorePanel.classList.toggle('open');
+});
+
+// ══════════════════════════════════════
+// 3. Sub-category switching
+// ══════════════════════════════════════
+document.addEventListener('click', (e) => {
+  if (e.target.classList.contains('sub-cat')) {
+    const parent = e.target.closest('.module-card');
+    if (parent) {
+      parent.querySelectorAll('.sub-cat').forEach(s => s.classList.remove('active'));
+      e.target.classList.add('active');
+    }
+  }
+});
+
+// ══════════════════════════════════════
+// 4. Cart dropdown
+// ══════════════════════════════════════
+const cartDropdown = document.getElementById('cart-dropdown');
+document.getElementById('cart-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  cartDropdown.classList.toggle('open');
+});
+document.addEventListener('click', (e) => {
+  if (!cartDropdown.contains(e.target)) cartDropdown.classList.remove('open');
+});
+cartDropdown.addEventListener('click', (e) => {
+  if (e.target.classList.contains('cart-item-remove')) {
+    const item = e.target.closest('.cart-item');
+    item.style.transition = 'opacity 0.3s';
+    item.style.opacity = '0';
+    setTimeout(() => item.remove(), 300);
+  }
+});
+
+// ══════════════════════════════════════
+// 5. 우측 위젯 드래그 (수정 모드에서만)
+// ══════════════════════════════════════
+const widgetContainer = document.getElementById('widget-container');
+widgetContainer.addEventListener('mousedown', (e) => {
+  if (!isEditMode) return;
+  if (!e.target.closest('.widget-drag-handle')) return;
+  const card = e.target.closest('.sidebar-card');
+  if (!card || card.dataset.widget === 'profile') return;
+  card.classList.add('widget-dragging');
+  const startY = e.clientY;
+  const cards = [...widgetContainer.querySelectorAll('.sidebar-card:not([data-widget="profile"])')];
+  function onMove(ev) {
+    card.style.transform = 'translateY(' + (ev.clientY - startY) + 'px)';
+    cards.forEach(c => {
+      if (c === card) return;
+      const rect = c.getBoundingClientRect();
+      c.classList.toggle('drag-over', ev.clientY < rect.top + rect.height / 2 && ev.clientY > rect.top);
+    });
+  }
+  function onUp() {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    card.classList.remove('widget-dragging');
+    card.style.transform = '';
+    const target = cards.find(c => c.classList.contains('drag-over'));
+    if (target) widgetContainer.insertBefore(card, target);
+    cards.forEach(c => c.classList.remove('drag-over'));
+  }
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+});
+
+// 우측 위젯 X 버튼 삭제 (수정 모드에서만)
+widgetContainer.addEventListener('click', (e) => {
+  if (!isEditMode) return;
+  const closeBtn = e.target.closest('.widget-close-btn');
+  if (!closeBtn) return;
+  const card = closeBtn.closest('.sidebar-card');
+  if (!card || card.dataset.widget === 'profile') return;
+  card.style.transition = 'opacity 0.3s, transform 0.3s';
+  card.style.opacity = '0';
+  card.style.transform = 'translateX(20px)';
+  setTimeout(() => card.remove(), 300);
+});
+
+// ══════════════════════════════════════
+// 6. Recommend close
+// ══════════════════════════════════════
+document.querySelectorAll('.recommend-close').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const card = btn.closest('.recommend-card');
+    if (card) { card.style.transition = 'opacity 0.3s'; card.style.opacity = '0'; setTimeout(() => card.style.display = 'none', 300); }
+  });
+});
+
+// ══════════════════════════════════════
+// 7. Calendar
+// ══════════════════════════════════════
+let calYear = 2026, calMonth = 4;
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  document.getElementById('cal-month-label').textContent = calYear + '년 ' + (calMonth + 1) + '월';
+  const days = ['일','월','화','수','목','금','토'];
+  let html = days.map((d, i) => '<div class="day-label' + (i===0?' sunday':'') + (i===6?' saturday':'') + '">' + d + '</div>').join('');
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date();
+  for (let i = 0; i < firstDay; i++) html += '<div class="day-cell empty"></div>';
+  for (let d = 1; d <= lastDate; d++) {
+    const dow = (firstDay + d - 1) % 7;
+    const isToday = (d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear());
+    let cls = 'day-cell';
+    if (isToday) cls += ' today';
+    if (dow === 0) cls += ' sunday';
+    if (dow === 6) cls += ' saturday';
+    html += '<div class="' + cls + '">' + d + '</div>';
+  }
+  grid.innerHTML = html;
+}
+document.getElementById('cal-prev').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+document.getElementById('cal-next').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+renderCalendar();
+
+// ══════════════════════════════════════
+// 8. Stock tabs
+// ══════════════════════════════════════
+const stockData = {
+  kospi: [{ name:'코스피', value:'2,687.45', change:'&#9650; 12.30', dir:'up' }, { name:'코스닥', value:'891.23', change:'&#9660; 3.15', dir:'down' }, { name:'원/달러', value:'1,328.50', change:'&#9650; 5.20', dir:'up' }],
+  kosdaq: [{ name:'코스닥', value:'891.23', change:'&#9660; 3.15', dir:'down' }, { name:'셀트리온', value:'185,200', change:'&#9650; 2,100', dir:'up' }, { name:'에코프로', value:'92,400', change:'&#9660; 1,800', dir:'down' }],
+  global: [{ name:'S&P 500', value:'5,842.31', change:'&#9650; 28.45', dir:'up' }, { name:'NASDAQ', value:'18,521.80', change:'&#9650; 95.12', dir:'up' }, { name:'니케이 225', value:'38,912.00', change:'&#9660; 120.50', dir:'down' }]
+};
+document.querySelectorAll('.stock-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.stock-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const data = stockData[tab.dataset.stock];
+    document.getElementById('stock-list').innerHTML = data.map(s => '<div class="stock-item"><span class="stock-name">' + s.name + '</span><span class="stock-value">' + s.value + ' <span class="stock-change stock-' + s.dir + '">' + s.change + '</span></span></div>').join('');
+  });
+});
+
+// ══════════════════════════════════════
+// 9. Widget add
+// ══════════════════════════════════════
+document.getElementById('widget-add-btn').addEventListener('click', () => {
+  document.getElementById('widget-selector').classList.toggle('open');
+});
+document.querySelectorAll('.widget-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const type = opt.dataset.addWidget;
+    let card = document.createElement('div');
+    card.className = 'sidebar-card';
+    card.dataset.widget = type;
+    card.draggable = true;
+    if (type === 'todo') {
+      card.innerHTML = '<div class="widget-drag-handle">&#9783;</div><div class="sidebar-title">할 일 목록</div><div style="display:flex;flex-direction:column;gap:8px;"><label style="font-size:13px;color:#555;display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" style="accent-color:#03C75A;"> 프로젝트 미팅 준비</label><label style="font-size:13px;color:#555;display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" style="accent-color:#03C75A;"> 보고서 작성</label></div>';
+    } else if (type === 'memo') {
+      card.innerHTML = '<div class="widget-drag-handle">&#9783;</div><div class="sidebar-title">메모</div><textarea style="width:100%;height:80px;border:1px solid #e5e5e5;border-radius:8px;padding:10px;font-size:13px;resize:none;outline:none;font-family:inherit;" placeholder="메모를 작성하세요..."></textarea>';
+    } else if (type === 'exchange') {
+      card.innerHTML = '<div class="widget-drag-handle">&#9783;</div><div class="sidebar-title">환율</div><div class="stock-item"><span class="stock-name">USD/KRW</span><span class="stock-value">1,328.50</span></div><div class="stock-item"><span class="stock-name">EUR/KRW</span><span class="stock-value">1,452.30</span></div><div class="stock-item"><span class="stock-name">JPY/KRW</span><span class="stock-value">8.72</span></div>';
+    }
+    widgetContainer.insertBefore(card, document.getElementById('widget-add-btn'));
+    document.getElementById('widget-selector').classList.remove('open');
+  });
+});
+
+// ══════════════════════════════════════
+// 10. Category click + Search
+// ══════════════════════════════════════
+document.querySelectorAll('.category-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.category-item .category-icon').forEach(i => { i.style.background = ''; i.style.borderColor = ''; });
+    const icon = item.querySelector('.category-icon');
+    icon.style.background = '#e8faf0';
+    icon.style.borderColor = '#03C75A';
+  });
+});
+document.querySelector('.search-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { const q = e.target.value.trim(); if (q) alert('검색어: ' + q); }
+});
+</script>
+</body>
+</html>
